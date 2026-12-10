@@ -173,6 +173,41 @@ mark.miss{background:rgba(46,229,157,.18);color:var(--verde)}
 .end-sub{font-size:18px}
 .end h3{font:800 26px/1 var(--display);margin-top:12px}
 
+/* Pakli, húzás, animációk */
+.deck{position:relative;isolation:isolate;margin:14px 0 26px}
+.deck::before,.deck::after{content:"";position:absolute;left:16px;right:16px;bottom:-9px;height:60px;border-radius:30px;background:var(--noche-3);z-index:-1}
+.deck::after{left:34px;right:34px;bottom:-18px;opacity:.5}
+.deck .card{margin:0}
+.card--swipe{touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform}
+.card--enter{animation:enter .4s cubic-bezier(.2,.8,.2,1.15) both}
+@keyframes enter{from{transform:translateY(18px) scale(.94);opacity:.25}}
+.stamp{position:absolute;top:20px;font:800 32px/1 var(--display);padding:4px 12px;border-radius:10px;border:3px solid;opacity:0;pointer-events:none;z-index:2}
+.stamp--ok{left:18px;color:var(--verde);transform:rotate(-12deg)}
+.stamp--no{right:18px;color:var(--rosa);transform:rotate(12deg)}
+.swipe-hint{text-align:center;font-size:13px;color:var(--muted);margin:-6px 0 12px}
+
+/* Beszéd */
+.lila{background:var(--lila)}
+.btn--lila{background:var(--lila);color:var(--tinta)}
+.mic{width:104px;height:104px;border-radius:50%;background:var(--rosa);color:var(--tinta);display:grid;place-items:center;flex:none;position:relative}
+.mic svg{width:44px;height:44px}
+.mic.on::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--rosa);animation:pulse 1.1s ease-out infinite}
+@keyframes pulse{from{transform:scale(.92);opacity:1}to{transform:scale(1.3);opacity:0}}
+.heard{flex:1;font-size:19px;line-height:1.4;color:var(--muted)}
+
+/* Zár */
+.lock{display:flex;flex-direction:column;gap:18px;padding-top:5vh}
+.lock-h{font:800 104px/.82 var(--display)}
+.lock-sub{color:var(--muted);font-size:15px;margin-top:26px}
+.lock form{display:flex;flex-direction:column;gap:10px}
+.lock label{font-size:14px;color:var(--muted);margin-top:4px}
+.lock-err{color:var(--rosa);font-size:15px;min-height:1.3em}
+.lock-p{color:var(--muted);font-size:15px}
+.lock h2{font:800 40px/.95 var(--display);color:var(--amarillo)}
+.btn--rosa{background:var(--rosa);color:var(--tinta)}
+.btn[disabled]{opacity:.55}
+.keyblock{font:12px/1.4 ui-monospace,Menlo,monospace;min-height:150px;word-break:break-all}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -192,6 +227,7 @@ const ICON = {
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
   speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>'
 };
 
@@ -284,22 +320,151 @@ if ("speechSynthesis" in window) {
   speechSynthesis.addEventListener?.("voiceschanged", () => { loadVoices(); if (view === "settings") render(); });
 }
 
+/* ---------- Titkosítás ----------
+   A repóban csak titkosított csomagok vannak (data/packs/*.json).
+   Minden csomag: véletlen AES-256-GCM kulccsal titkosított tartalom, az AES-kulcs RSA-OAEP-pel (nyilvános kulcs) becsomagolva.
+   A privát kulcsot a jelszóból PBKDF2-vel képzett kulcs zárja (data/key.json). Feloldás után a privát kulcs az eszközön marad. */
+const LS_PRIV = "sg.priv", LS_KEYBLOCK = "sg.keyblock";
+const enc = new TextEncoder(), dec = new TextDecoder();
+const RSA = { name: "RSA-OAEP", hash: "SHA-256" };
+let PRIV = null;
+function toB64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function fromB64(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open("sg-keys", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbDo(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("k", mode); let out; try { out = fn(tx.objectStore("k")); } catch (e) { rej(e); return; } tx.oncomplete = () => res(out && "result" in out ? out.result : undefined); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+async function pwKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function keepPriv(pkcs8) {
+  PRIV = await crypto.subtle.importKey("pkcs8", pkcs8, RSA, false, ["decrypt"]);
+  try { await idbDo("readwrite", st => st.put(PRIV, "priv")); localStorage.removeItem(LS_PRIV); }
+  catch (e) { localStorage.setItem(LS_PRIV, toB64(pkcs8)); }
+}
+async function loadPriv() {
+  try { const k = await idbDo("readonly", st => st.get("priv")); if (k) { PRIV = k; return true; } } catch (e) {}
+  const s = localStorage.getItem(LS_PRIV);
+  if (s) { try { PRIV = await crypto.subtle.importKey("pkcs8", fromB64(s), RSA, false, ["decrypt"]); return true; } catch (e) {} }
+  return false;
+}
+async function forgetPriv() {
+  PRIV = null;
+  try { await idbDo("readwrite", st => st.delete("priv")); } catch (e) {}
+  localStorage.removeItem(LS_PRIV); localStorage.removeItem(LS_CARDS);
+  DATA = { lessons: [], cards: [] }; reindex();
+}
+async function createKeys(pw) {
+  const kp = await crypto.subtle.generateKey({ ...RSA, modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["encrypt", "decrypt"]);
+  const spki = await crypto.subtle.exportKey("spki", kp.publicKey);
+  const pkcs8 = await crypto.subtle.exportKey("pkcs8", kp.privateKey);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pwKey(pw, salt, iter), pkcs8);
+  await keepPriv(pkcs8);
+  return { v: 1, alg: "RSA-OAEP-3072-SHA256 + AES-256-GCM", created: today(), publicKey: toB64(spki), privateKey: { kdf: "PBKDF2-SHA256", iter, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) } };
+}
+async function unlockWith(pw, keyFile) {
+  const p = keyFile.privateKey;
+  const pkcs8 = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(p.iv) }, await pwKey(pw, fromB64(p.salt), p.iter), fromB64(p.ct));
+  await keepPriv(pkcs8);
+}
+async function decryptPack(p) {
+  const raw = await crypto.subtle.decrypt({ name: "RSA-OAEP" }, PRIV, fromB64(p.key));
+  const aes = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(p.iv) }, aes, fromB64(p.ct))));
+}
+const normKey = s => norm(s).replace(PUNCT, "").replace(/\s+/g, " ").trim();
+function mergePack(into, d) {
+  if (d.name) into.name = d.name;
+  for (const l of d.lessons || []) { const i = into.lessons.findIndex(x => x.n === l.n); if (i >= 0) into.lessons[i] = { ...into.lessons[i], ...l }; else into.lessons.push(l); }
+  for (const c of d.cards || []) {
+    if (!c || !c.es) continue;
+    const k = normKey(c.es);
+    const ex = (c.id && into.cards.find(x => x.id === c.id)) || into.cards.find(x => normKey(x.es) === k);
+    if (ex) {
+      for (const f of ["hu", "note", "reg"]) if (c[f] !== undefined) ex[f] = c[f];
+      for (const e of c.errors || []) { ex.errors = ex.errors || []; if (!ex.errors.some(y => y.date === e.date && y.wrong === e.wrong)) ex.errors.push(e); }
+    } else if (c.hu) into.cards.push({ ...c, id: c.id || "h-" + hash(k) });
+  }
+}
+async function getJSON(url) { const r = await fetch(url + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) { const e = new Error("http"); e.status = r.status; throw e; } return r.json(); }
+
 /* ---------- Szinkron a GitHubról ---------- */
 let syncState = "";
 async function sync(manual) {
+  if (!PRIV) return;
   if (manual) { syncState = "Frissítés…"; if (view === "home" || view === "settings") render(); }
   try {
-    const r = await fetch("data/cards.json?t=" + Date.now(), { cache: "no-store" });
-    if (!r.ok) throw new Error(String(r.status));
-    const j = await r.json();
-    if (!j || !Array.isArray(j.cards)) throw new Error("format");
-    DATA = j; localStorage.setItem(LS_CARDS, JSON.stringify(j));
+    let idx;
+    try { idx = await getJSON("data/index.json"); } catch (e) { if (e.status === 404) idx = { packs: [] }; else throw e; }
+    const merged = { name: "", lessons: [], cards: [] };
+    for (const f of idx.packs || []) {
+      let d; try { d = await decryptPack(await getJSON("data/" + f)); } catch (e) { if (e.status) throw e; const x = new Error("key"); x.key = true; throw x; }
+      mergePack(merged, d);
+    }
+    DATA = merged; localStorage.setItem(LS_CARDS, JSON.stringify(merged));
     S.lastSync = new Date().toISOString();
-    reindex(); syncProgress(); syncState = "";
+    reindex(); syncProgress();
+    syncState = merged.cards.length ? "" : "Még nincsenek kártyák a repóban. Ha most állítottad be a jelszót, küldd el a kulcsblokkot a chatbe.";
   } catch (e) {
-    syncState = DATA.cards.length ? "Nincs net, a mentett kártyákkal megy." : "Nem sikerült betölteni a kártyákat. Ellenőrizd a netet, és koppints ide.";
+    syncState = e.key ? "A kártyák egy másik kulccsal készültek. Jelentkezz ki a Beállításokban, és lépj be újra a jelszavaddal."
+      : DATA.cards.length ? "Nincs net, a mentett kártyákkal megy." : "Nem sikerült betölteni a kártyákat. Ellenőrizd a netet, és koppints ide.";
   }
   if (view === "home" || view === "settings") render();
+}
+
+/* ---------- Zár: első beállítás és belépés ---------- */
+let lock = { mode: "loading", err: "", busy: false, block: "", keyFile: null };
+async function checkKeyFile() {
+  lock = { ...lock, mode: "loading", err: "" }; render();
+  try { lock.keyFile = await getJSON("data/key.json"); lock.mode = "unlock"; }
+  catch (e) { lock.mode = e.status === 404 ? "setup" : "offline"; }
+  render();
+}
+function lockView() {
+  const head = `<div><h1 class="lock-h">Español</h1><p class="lock-sub">perui spanyol gyakorló</p></div>${weave(Array(26).fill(1), 0, true)}`;
+  if (lock.mode === "loading") return `<div class="lock">${head}<p class="lock-p">Betöltés…</p></div>`;
+  if (lock.mode === "offline") return `<div class="lock">${head}<p class="lock-p">Az első belépéshez internet kell. Csatlakozz, és próbáld újra.</p><button class="btn btn--light" data-act="relock">Újra</button></div>`;
+  if (lock.mode === "unlock") return `<div class="lock">${head}
+    <form data-form="unlock"><label for="pw">Jelszó</label>
+      <input id="pw" class="input" type="password" autocomplete="current-password" required>
+      <p class="lock-err" role="alert">${esc(lock.err)}</p>
+      <button class="btn btn--rosa" type="submit"${lock.busy ? " disabled" : ""}>${lock.busy ? "Feloldás…" : "Belépés"}</button></form>
+    <p class="lock-p">Ezen az eszközön csak egyszer kell beírnod, utána az app megjegyzi.</p></div>`;
+  if (lock.mode === "setup") return `<div class="lock">${head}
+    <p class="lock-p">Első beállítás: válassz jelszót. Ezzel titkosítjuk a kártyáidat, így a jelszavad nélkül senki nem tudja elolvasni őket.</p>
+    <form data-form="setup"><label for="pw1">Új jelszó (legalább 10 karakter)</label>
+      <input id="pw1" class="input" type="password" autocomplete="new-password" minlength="10" required>
+      <label for="pw2">Még egyszer</label>
+      <input id="pw2" class="input" type="password" autocomplete="new-password" minlength="10" required>
+      <p class="lock-err" role="alert">${esc(lock.err)}</p>
+      <button class="btn btn--rosa" type="submit"${lock.busy ? " disabled" : ""}>${lock.busy ? "Kulcs készül…" : "Kulcs létrehozása"}</button></form>
+    <p class="lock-p">Ha elfelejted a jelszót, a kártyák nem vesznek el: új kulcsot csinálunk, és újra titkosítjuk őket.</p></div>`;
+  return `<div class="lock">${head}
+    <h2>Kész a kulcsod</h2>
+    <p class="lock-p">Másold ki a kulcsblokkot, és illeszd be a spanyolórás chatbe. Ebben nincs titok: a jelszavad nincs benne, a privát kulcsot pedig csak a jelszavad nyitja.</p>
+    <textarea class="input keyblock" id="kb" readonly>${esc(lock.block)}</textarea>
+    <button class="btn btn--light" data-act="copykey">Kulcsblokk másolása</button>
+    <p class="set-msg" id="kbmsg" role="status"></p>
+    <button class="btn btn--rosa" data-act="lockdone">Tovább az appba</button></div>`;
+}
+async function onUnlock(pw) {
+  lock.busy = true; lock.err = ""; render();
+  try { await unlockWith(pw, lock.keyFile); lock.busy = false; view = "home"; weaveShown = false; syncProgress(); render(); sync(false); }
+  catch (e) { lock.busy = false; lock.err = "Hibás jelszó."; render(); }
+}
+async function onSetup(a, b) {
+  if (a.length < 10) { lock.err = "Legalább 10 karakteres jelszót válassz."; render(); return; }
+  if (a !== b) { lock.err = "A két jelszó nem egyezik."; render(); return; }
+  lock.busy = true; lock.err = ""; render();
+  try {
+    const kf = await createKeys(a);
+    lock.block = JSON.stringify(kf); localStorage.setItem(LS_KEYBLOCK, lock.block);
+    lock.busy = false; lock.mode = "created"; render();
+  } catch (e) { lock.busy = false; lock.err = "Ezen az eszközön nem sikerült kulcsot készíteni. Próbáld Safariban."; render(); }
+}
+function copyText(text, sel, okMsg, failMsg) {
+  const m = $(sel); const say = t => { if (m) m.textContent = t; };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => say(okMsg), () => say(failMsg)); else say(failMsg);
 }
 
 /* ---------- Állapot és nézetek ---------- */
@@ -327,7 +492,7 @@ function homeView() {
   const date = new Intl.DateTimeFormat("es-PE", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   return `
   <header class="top">
-    <div><h1 class="greet">${greet},<br>Ákos!</h1><p class="date">${esc(date)}</p></div>
+    <div><h1 class="greet">${greet}${DATA.name ? ",<br>" + esc(DATA.name) + "!" : "!"}</h1><p class="date">${esc(date)}</p></div>
     <button class="icon-btn" data-act="go" data-v="settings" aria-label="Beállítások">${ICON.sliders}</button>
   </header>
   ${weave(d.results, q.length, true)}
@@ -356,9 +521,13 @@ function homeView() {
       <span class="w-t">Hallás</span>
       <span><span class="w-ico">${ICON.speaker}</span><span class="w-l">Halld, értsd, mondd utána</span></span>
     </button>
-    <button class="w w--line" data-act="go" data-v="all">
-      <span class="w-t">Kártyák</span>
-      <span><span class="w-n">${total}</span><span class="w-l">ebből ${mastered} már megy</span></span>
+    <button class="w lila" data-act="start" data-m="talk">
+      <span class="w-t">Beszéd</span>
+      <span><span class="w-ico">${ICON.mic}</span><span class="w-l">Mondd ki, az app meghallgat</span></span>
+    </button>
+    <button class="w w--wide w--line" data-act="go" data-v="all">
+      <span style="flex:1"><span class="w-t">Kártyák</span><span class="w-l">ebből ${mastered} már megy</span></span>
+      <span class="w-n">${total}</span>
     </button>
   </section>
   <button class="sync" data-act="sync">${esc(syncState || (S.lastSync ? "Kártyák frissítve: " + fmtTime(S.lastSync) : "Kártyák frissítése"))}</button>`;
@@ -378,7 +547,8 @@ function flashView() {
   const es = sess.dir === "es";
   return `${bar(sess.title, (sess.i + 1) + " / " + sess.queue.length, "close")}
   ${weave(sess.results, sess.queue.length - sess.i, false)}
-  <article class="card"${sess.flipped ? "" : ' data-act="flip"'}>
+  <div class="deck"><article class="card card--swipe${sess.enter ? " card--enter" : ""}"${sess.flipped ? "" : ' data-act="flip"'}>
+    <span class="stamp stamp--ok" aria-hidden="true">Ment</span><span class="stamp stamp--no" aria-hidden="true">Nem ment</span>
     <p class="card-ask">${es ? "Mit jelent?" : "Mondd ki spanyolul"}${c.reg ? ` <span class="tag">${esc(c.reg)}</span>` : ""}</p>
     ${es ? `<div class="say-row"><p class="card-front" style="flex:1">${esc(c.es)}</p>${sayBtn(c.es)}</div>` : `<p class="card-front">${esc(c.hu)}</p>`}
     ${sess.flipped ? `<div class="back">
@@ -386,7 +556,8 @@ function flashView() {
         ${c.note ? `<p class="back-note">${esc(c.note)}</p>` : ""}
         ${errBox(c)}
       </div>` : `<p class="card-hint">Koppints a kártyára, ha megvan a válasz.</p>`}
-  </article>
+  </article></div>
+  <p class="swipe-hint">Húzd jobbra, ha ment, balra, ha nem.</p>
   <div class="actions">${sess.flipped
     ? `<button class="btn btn--fail" data-act="grade" data-ok="0">Nem ment</button><button class="btn btn--ok" data-act="grade" data-ok="1">Ment</button>`
     : `<button class="btn btn--light" data-act="flip">Megfordítom</button>`}</div>`;
@@ -445,35 +616,108 @@ function writeView() {
       <button class="btn btn--naranja" type="submit">Ellenőrzöm</button>
     </form>`;
   }
-  const { user, j, timeout } = sess.last;
+  const last = sess.i + 1 >= sess.queue.length;
+  return `${head}${resultHtml(c, sess.last, "Amit írtál", false)}
+  <button class="btn btn--light" data-act="next">${last ? "Eredmény" : "Következő"}</button>`;
+}
+function resultHtml(c, last, youLabel, spoken) {
+  const { user, j, timeout } = last;
   const d = diffHtml(user, j.target);
   if (lcs(toks(user), toks(j.target)).len === 0) d.right = esc(j.target);
-  const txt = j.v === "exact" ? "¡Perfecto!" : j.v === "accent" ? "Majdnem: figyelj az ékezetre" : !user ? (timeout ? "Lejárt az idő" : "Üresen maradt") : "Nem egészen";
-  const last = sess.i + 1 >= sess.queue.length;
-  return `${head}
-  <article class="card card--write">
+  const good = j.v === "exact" || (spoken && j.v === "accent");
+  const txt = good ? "¡Perfecto!" : j.v === "accent" ? "Majdnem: figyelj az ékezetre" : !user ? (timeout ? "Lejárt az idő" : spoken ? "Semmi gond, itt a válasz" : "Üresen maradt") : "Nem egészen";
+  return `<article class="card card--write card--enter">
     <p class="card-ask">${esc(c.hu)}</p>
-    <p class="verdict v-${j.v}">${txt}</p>
-    ${user && j.v !== "exact" ? `<div><p class="diff-lbl">Amit írtál</p><p class="diff">${d.you}</p></div>` : ""}
-    <div><p class="diff-lbl">Helyesen</p><div class="say-row"><p class="diff" style="flex:1">${j.v === "exact" ? esc(j.target) : d.right}</p>${sayBtn(j.target)}</div></div>
+    <p class="verdict v-${good ? "exact" : j.v}">${txt}</p>
+    ${user && !good ? `<div><p class="diff-lbl">${youLabel}</p><p class="diff">${d.you}</p></div>` : ""}
+    <div><p class="diff-lbl">Helyesen</p><div class="say-row"><p class="diff" style="flex:1">${good ? esc(j.target) : d.right}</p>${sayBtn(j.target)}</div></div>
     ${c.note ? `<p class="back-note">${esc(c.note)}</p>` : ""}
     ${j.v === "wrong" ? errBox(c) : ""}
+  </article>`;
+}
+
+/* Beszéd: beszédfelismerés, tartalékként diktálás */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let REC = null, recLang = localStorage.getItem("sg.reclang") || "es-PE";
+const NU = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const NT = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+const NH = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
+function numEs(n) { if (n < 30) return NU[n]; if (n < 100) return NT[Math.floor(n / 10)] + (n % 10 ? " y " + NU[n % 10] : ""); if (n === 100) return "cien"; if (n < 1000) return NH[Math.floor(n / 100)] + (n % 100 ? " " + numEs(n % 100) : ""); return String(n); }
+function talkMsg(t) { const h = $("#heard"); if (h) h.textContent = t; }
+function setMic(on) { const m = $(".mic"); if (m) { m.classList.toggle("on", on); m.setAttribute("aria-label", on ? "Felvétel leállítása" : "Felvétel indítása"); } }
+function stopRec() { if (REC) { try { REC.abort(); } catch (e) {} REC = null; } }
+function startRec() {
+  if (!SR) { talkMsg("Itt nincs beszédfelismerés. Koppints a lenti mezőbe, és a billentyűzet mikrofonjával diktáld be."); $("#tin")?.focus(); return; }
+  if (REC) { REC.stop(); return; }
+  const r = new SR(); REC = r;
+  r.lang = recLang; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+  let final = "", alts = [], retry = false;
+  setMic(true); talkMsg("Hallgatlak…");
+  r.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      if (res.isFinal) { final += res[0].transcript; alts = Array.from(res, a => a.transcript); } else interim += res[0].transcript;
+    }
+    talkMsg((final + interim).trim() || "Hallgatlak…");
+  };
+  r.onerror = e => {
+    if (e.error === "language-not-supported" && recLang !== "es-ES") { recLang = recLang === "es-PE" ? "es-MX" : "es-ES"; localStorage.setItem("sg.reclang", recLang); retry = true; return; }
+    talkMsg({
+      "not-allowed": "Nincs engedély a mikrofonhoz. Engedélyezd a beállításokban.",
+      "service-not-allowed": "A kezdőképernyős appban az iPhone nem engedi a beszédfelismerést. Diktálj a billentyűzettel, vagy nyisd meg az oldalt Safariban.",
+      "no-speech": "Nem hallottam semmit. Próbáld újra, kicsit hangosabban.",
+      "network": "A beszédfelismeréshez net kell.",
+      "aborted": ""
+    }[e.error] ?? "Nem sikerült a felismerés (" + e.error + ").");
+  };
+  r.onend = () => { if (REC === r) REC = null; setMic(false); if (retry) { startRec(); return; } if (final.trim()) checkTalk(final.trim(), alts); };
+  try { r.start(); } catch (e) { REC = null; setMic(false); talkMsg("Nem indult el a felismerés. Diktálj a billentyűzettel."); }
+}
+function checkTalk(text, alts = []) {
+  if (!sess || view !== "talk" || sess.phase !== "ask") return;
+  stopRec();
+  const c = MAP.get(sess.queue[sess.i]);
+  let best = null, user = "";
+  for (const t of [text, ...alts].filter(Boolean).map(t => t.replace(/\b\d{1,3}\b/g, m => numEs(Number(m))))) { const j = judge(t, c.es); if (!best || j.score > best.score) { best = j; user = t; } }
+  if (!best) { best = judge("", c.es); }
+  const ok = !!user && (best.v === "exact" || best.v === "accent");
+  grade(c.id, ok, "free"); record(c.id, ok);
+  sess.phase = "result"; sess.last = { user, j: best, timeout: false };
+  render();
+}
+function talkView() {
+  const c = MAP.get(sess.queue[sess.i]);
+  const head = bar(sess.title, (sess.i + 1) + " / " + sess.queue.length, "close");
+  const last = sess.i + 1 >= sess.queue.length;
+  if (sess.phase === "result") return `${head}${resultHtml(c, sess.last, "Amit hallottam", true)}
+    <button class="btn btn--light" data-act="next">${last ? "Eredmény" : "Következő"}</button>`;
+  return `${head}
+  <article class="card card--write${sess.enter ? " card--enter" : ""}">
+    <p class="card-ask">Mondd ki spanyolul</p>
+    <p class="card-front">${esc(c.hu)}</p>
+    <div class="ear"><button class="mic" data-act="mic" aria-label="Felvétel indítása">${ICON.mic}</button>
+      <p class="heard" id="heard" role="status">${SR ? "Koppints a mikrofonra, és mondd ki." : "Koppints a lenti mezőbe, és diktáld be a billentyűzet mikrofonjával."}</p></div>
   </article>
-  <button class="btn btn--light" data-act="next">${last ? "Eredmény" : "Következő"}</button>`;
+  <form data-form="talk" autocomplete="off">
+    <input id="tin" class="input" lang="es" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="vagy diktáld, írd ide" aria-label="Spanyol mondat">
+    <div class="actions" style="margin-top:10px"><button type="button" class="btn btn--fail" data-act="giveup">Nem tudom</button><button class="btn btn--lila" type="submit">Ellenőrzöm</button></div>
+  </form>`;
 }
 
 function listenView() {
   const c = MAP.get(sess.queue[sess.i]);
   return `${bar(sess.title, (sess.i + 1) + " / " + sess.queue.length, "close")}
   ${weave(sess.results, sess.queue.length - sess.i, false)}
-  <article class="card">
+  <div class="deck"><article class="card card--swipe${sess.enter ? " card--enter" : ""}">
+    <span class="stamp stamp--ok" aria-hidden="true">Értettem</span><span class="stamp stamp--no" aria-hidden="true">Nem</span>
     <p class="card-ask">${sess.revealed ? "Ezt hallottad" : "Mit hallasz? Mondd utána hangosan."}</p>
     <div class="ear">
       <button class="play" data-act="speak" data-text="${esc(c.es)}" aria-label="Lejátszás újra">${ICON.speaker}</button>
       <button class="chip" data-act="speak" data-text="${esc(c.es)}" data-rate="0.6">Lassan</button>
     </div>
     ${sess.revealed ? `<div class="back"><p class="back-es">${esc(c.es)}</p><p class="back-hu">${esc(c.hu)}</p>${c.note ? `<p class="back-note">${esc(c.note)}</p>` : ""}</div>` : ""}
-  </article>
+  </article></div>
   <div class="actions">${sess.revealed
     ? `<button class="btn btn--fail" data-act="lgrade" data-ok="0">Nem értettem</button><button class="btn btn--ok" data-act="lgrade" data-ok="1">Értettem</button>`
     : `<button class="btn btn--celeste" data-act="reveal">Mutasd</button>`}</div>`;
@@ -556,16 +800,87 @@ function settingsView() {
   <section class="set"><h3>Mentés</h3>
     <p class="set-p">A haladásod csak ezen a telefonon van. Időnként másold ki a mentést, és tedd el egy jegyzetbe.</p>
     <button class="btn btn--light" data-act="backup">Mentés másolása</button></section>
+  <section class="set"><h3>Jelszó és kulcs</h3>
+    <p class="set-p">A kártyáid titkosítva vannak a repóban. Ezen az eszközön be vagy lépve; kijelentkezés után újra a jelszavad kell.</p>
+    ${localStorage.getItem(LS_KEYBLOCK) ? `<button class="btn btn--light" data-act="copyblock">Kulcsblokk másolása újra</button><p class="set-msg" id="cbmsg" role="status"></p>` : ""}
+    <button class="btn btn--danger" data-act="logout">Kijelentkezés ezen az eszközön</button></section>
   <section class="set"><h3>Nullázás</h3>
     <button class="btn btn--danger" data-act="reset">${resetArmed ? "Biztosan törlöd? Koppints újra" : "Haladás törlése"}</button></section>`;
 }
 
 function render() {
-  const V = { home: homeView, flash: flashView, write: writeView, listen: listenView, end: endView, errors: errorsView, all: allView, settings: settingsView };
-  if (["flash", "write", "listen", "end"].includes(view) && !sess) view = "home";
+  const V = { lock: lockView, home: homeView, flash: flashView, write: writeView, listen: listenView, talk: talkView, end: endView, errors: errorsView, all: allView, settings: settingsView };
+  if (!PRIV && !(view === "lock" && lock.mode === "created")) view = "lock";
+  if (["flash", "write", "listen", "talk", "end"].includes(view) && !sess) view = "home";
   app.innerHTML = (V[view] || homeView)();
   if (view === "home") weaveShown = true;
   if (view === "write" && sess.phase === "ask") armWrite();
+  if (view === "flash" || view === "listen") bindSwipe();
+  if (sess) sess.enter = false;
+}
+
+/* ---------- Húzás és animációk ---------- */
+let animating = false, lastSwipe = 0;
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setStamp(card, v) {
+  const ok = card.querySelector(".stamp--ok"), no = card.querySelector(".stamp--no");
+  if (ok) ok.style.opacity = Math.max(0, v); if (no) no.style.opacity = Math.max(0, -v);
+}
+function finishGrade(ok) {
+  if (view === "flash") onGrade(ok);
+  else if (view === "listen") { const id = sess.queue[sess.i]; grade(id, ok, "free"); record(id, ok); next(); }
+}
+function flyOut(ok, dy = 0) {
+  if (animating || !sess) return;
+  const card = $(".card--swipe");
+  if (!card || reduceMotion()) { finishGrade(ok); return; }
+  animating = true;
+  const w = window.innerWidth;
+  setStamp(card, ok ? 1 : -1);
+  card.style.transition = "transform .34s cubic-bezier(.4,0,.9,.6), opacity .34s ease-in";
+  card.style.transform = `translate(${ok ? w * 1.25 : -w * 1.25}px, ${dy * 0.3 - 30}px) rotate(${ok ? 26 : -26}deg)`;
+  card.style.opacity = "0";
+  setTimeout(() => { animating = false; finishGrade(ok); }, 300);
+}
+function bindSwipe() {
+  const card = $(".card--swipe"); if (!card) return;
+  let id = null, x0 = 0, y0 = 0, dx = 0, dy = 0, mode = 0;
+  card.addEventListener("pointerdown", e => { if (animating || e.target.closest("button")) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; mode = 0; });
+  card.addEventListener("pointermove", e => {
+    if (e.pointerId !== id) return;
+    dx = e.clientX - x0; dy = e.clientY - y0;
+    if (mode === 0) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { mode = 1; try { card.setPointerCapture(id); } catch (err) {} card.style.transition = "none"; }
+      else if (Math.abs(dy) > 10) mode = -1;
+    }
+    if (mode !== 1) return;
+    card.style.transform = `translate(${dx}px, ${dy * 0.25}px) rotate(${dx / 16}deg)`;
+    setStamp(card, Math.max(-1, Math.min(1, dx / (card.offsetWidth * 0.3))));
+  });
+  const end = e => {
+    if (e.pointerId !== id) return; id = null;
+    if (mode !== 1) return;
+    lastSwipe = Date.now();
+    if (Math.abs(dx) > card.offsetWidth * 0.28) flyOut(dx > 0, dy);
+    else { card.style.transition = "transform .45s cubic-bezier(.2,1.4,.4,1)"; card.style.transform = ""; setStamp(card, 0); }
+  };
+  card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+}
+async function flipCard() {
+  if (!sess || animating || Date.now() - lastSwipe < 400) return;
+  const key = view === "listen" ? "revealed" : "flipped";
+  if (sess[key]) return;
+  const c = MAP.get(sess.queue[sess.i]);
+  if (view === "flash" && S.settings.autoSpeak && sess.dir === "hu") speak(c.es);
+  const card = $(".card--swipe"), rm = reduceMotion();
+  if (card && !rm && card.animate) {
+    animating = true;
+    try { await card.animate([{ transform: "perspective(1000px) rotateY(0deg)" }, { transform: "perspective(1000px) rotateY(90deg)" }], { duration: 150, easing: "ease-in" }).finished; } catch (e) {}
+    animating = false;
+  }
+  sess[key] = true; render();
+  const c2 = $(".card--swipe");
+  if (c2 && !rm && c2.animate) c2.animate([{ transform: "perspective(1000px) rotateY(-90deg)" }, { transform: "perspective(1000px) rotateY(0deg)" }], { duration: 260, easing: "cubic-bezier(.2,.9,.3,1.15)" });
 }
 
 /* ---------- Körök ---------- */
@@ -587,19 +902,20 @@ function startSession(m) {
   let ids;
   if (m === "daily") { ids = dueQueue(); if (!ids.length) { ids = shuffle(allCards().map(c => c.id)).slice(0, 10); m = "free"; } }
   else if (m === "errors") ids = allCards().filter(c => c.errors?.length).sort((a, b) => lastErr(b).localeCompare(lastErr(a))).map(c => c.id);
-  else if (m === "write") ids = writeQueue();
+  else if (m === "write" || m === "talk") ids = writeQueue();
   else if (m === "listen") ids = listenQueue();
   else ids = shuffle(allCards().map(c => c.id)).slice(0, 10);
   if (!ids.length) { syncState = "Még nincsenek kártyák. Koppints ide a frissítéshez."; render(); return; }
-  const titles = { daily: "Mai adag", errors: "Hibáim", free: "Plusz kör", write: "Időre írás", listen: "Hallás" };
-  sess = { mode: m, title: titles[m], queue: ids, i: 0, flipped: false, requeued: new Set(), ok: 0, fail: 0, missed: [], results: [], phase: "ask", revealed: false, last: null };
-  view = m === "write" ? "write" : m === "listen" ? "listen" : "flash";
+  const titles = { daily: "Mai adag", errors: "Hibáim", free: "Plusz kör", write: "Időre írás", listen: "Hallás", talk: "Beszéd" };
+  sess = { mode: m, title: titles[m], queue: ids, i: 0, flipped: false, requeued: new Set(), ok: 0, fail: 0, missed: [], results: [], phase: "ask", revealed: false, last: null, enter: true };
+  view = m === "write" ? "write" : m === "listen" ? "listen" : m === "talk" ? "talk" : "flash";
   render(); window.scrollTo(0, 0);
   if (m === "listen") speak(MAP.get(ids[0]).es);
 }
 function record(id, ok) { sess.results.push(ok ? 1 : 0); if (ok) sess.ok++; else { sess.fail++; if (!sess.missed.includes(id)) sess.missed.push(id); } }
 function next() {
-  sess.i++; sess.flipped = false; sess.revealed = false; sess.phase = "ask"; sess.last = null;
+  stopRec();
+  sess.i++; sess.flipped = false; sess.revealed = false; sess.phase = "ask"; sess.last = null; sess.enter = true;
   if (sess.i >= sess.queue.length) { view = "end"; render(); window.scrollTo(0, 0); return; }
   render(); window.scrollTo(0, 0);
   if (view === "listen") speak(MAP.get(sess.queue[sess.i]).es);
@@ -668,22 +984,25 @@ function backup() {
 /* ---------- Események ---------- */
 const A = {
   go: d => { view = d.v; render(); window.scrollTo(0, 0); },
-  home: () => { stopTimer(); if ("speechSynthesis" in window) speechSynthesis.cancel(); sess = null; view = "home"; render(); window.scrollTo(0, 0); },
+  home: () => { stopTimer(); stopRec(); if ("speechSynthesis" in window) speechSynthesis.cancel(); sess = null; view = "home"; render(); window.scrollTo(0, 0); },
   start: d => startSession(d.m),
-  flip: () => {
-    if (!sess || sess.flipped) return;
-    sess.flipped = true; render();
-    if (S.settings.autoSpeak && sess.dir === "hu") speak(MAP.get(sess.queue[sess.i]).es);
-  },
-  grade: d => onGrade(d.ok === "1"),
+  flip: () => flipCard(),
+  grade: d => flyOut(d.ok === "1"),
+  mic: () => startRec(),
+  giveup: () => checkTalk(""),
   speak: d => speak(d.text, d.rate ? Number(d.rate) : 0.9),
-  reveal: () => { sess.revealed = true; render(); },
-  lgrade: d => { const id = sess.queue[sess.i], ok = d.ok === "1"; grade(id, ok, "free"); record(id, ok); next(); },
+  reveal: () => flipCard(),
+  lgrade: d => flyOut(d.ok === "1"),
   next: () => next(),
   sync: () => sync(true),
   set: d => { S.settings[d.k] = isNaN(Number(d.v)) ? d.v : Number(d.v); save(); render(); },
   import: () => { const r = doImport($("#imp").value); render(); $("#impmsg").textContent = r; },
   backup: () => backup(),
+  relock: () => checkKeyFile(),
+  copykey: () => copyText(lock.block, "#kbmsg", "Kimásolva. Illeszd be a chatbe.", "Nem sikerült kimásolni: jelöld ki a fenti szöveget, és másold kézzel."),
+  copyblock: () => copyText(localStorage.getItem(LS_KEYBLOCK) || "", "#cbmsg", "Kimásolva.", "Nem sikerült kimásolni."),
+  lockdone: () => { view = "home"; weaveShown = false; syncProgress(); render(); sync(false); },
+  logout: async () => { await forgetPriv(); sess = null; view = "lock"; checkKeyFile(); },
   reset: () => {
     if (!resetArmed) { resetArmed = true; render(); setTimeout(() => { resetArmed = false; if (view === "settings") render(); }, 4000); return; }
     const keep = S.settings; S = fresh(); S.settings = keep; resetArmed = false; save(); syncProgress(); view = "home"; weaveShown = false; render();
@@ -696,21 +1015,33 @@ app.addEventListener("click", e => {
   if (el && A[el.dataset.act]) A[el.dataset.act](el.dataset, el);
 });
 app.addEventListener("pointerdown", e => { if (e.target.closest("[data-key]")) e.preventDefault(); });
-app.addEventListener("submit", e => { if (e.target.dataset.form === "write") { e.preventDefault(); checkWrite(false); } });
+app.addEventListener("submit", e => {
+  const f = e.target.dataset.form; if (!f) return;
+  e.preventDefault();
+  if (f === "write") checkWrite(false);
+  else if (f === "talk") { const v = $("#tin").value.trim(); if (v) checkTalk(v); }
+  else if (f === "unlock" && !lock.busy) onUnlock($("#pw").value);
+  else if (f === "setup" && !lock.busy) onSetup($("#pw1").value, $("#pw2").value);
+});
 app.addEventListener("input", e => { if (e.target.dataset.input === "search") $("#list").innerHTML = listGroups(e.target.value); });
 app.addEventListener("change", e => { const t = e.target, k = t.dataset.set; if (!k) return; S.settings[k] = t.type === "checkbox" ? t.checked : t.value; save(); });
 document.addEventListener("keydown", e => {
   if (e.target.matches("input, textarea, select")) return;
   if (e.key === "Escape" && view !== "home") { A.home(); return; }
-  if (view !== "flash" || !sess) return;
-  if (!sess.flipped && (e.key === " " || e.key === "Enter")) { e.preventDefault(); A.flip(); }
-  else if (sess.flipped && e.key === "1") onGrade(false);
-  else if (sess.flipped && e.key === "2") onGrade(true);
+  if ((view !== "flash" && view !== "listen") || !sess) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+  else if (e.key === "1" || e.key === "ArrowLeft") flyOut(false);
+  else if (e.key === "2" || e.key === "ArrowRight") flyOut(true);
 });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && view === "home") { render(); sync(false); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && view === "home" && PRIV) { render(); sync(false); } });
 
 /* ---------- Indítás ---------- */
-reindex(); syncProgress(); render(); sync(false);
+(async () => {
+  reindex();
+  if (!window.crypto?.subtle) { app.innerHTML = '<div class="lock"><h1 class="lock-h">Español</h1><p class="lock-p">Ez a böngésző nem támogatja a titkosítást. Nyisd meg Safariban, https címen.</p></div>'; return; }
+  if (await loadPriv()) { view = "home"; syncProgress(); render(); sync(false); }
+  else { view = "lock"; checkKeyFile(); }
+})();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>

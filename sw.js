@@ -1,5 +1,5 @@
 // Español peruano – gyakorló: offline gyorsítótár
-const V = "sg-v1";
+const V = "sg-v2";
 const SHELL = [
   "./",
   "index.html",
@@ -14,8 +14,7 @@ const SHELL = [
   "fonts/is-400-latin.woff2",
   "fonts/is-400-latin-ext.woff2",
   "fonts/is-600-latin.woff2",
-  "fonts/is-600-latin-ext.woff2",
-  "data/cards.json"
+  "fonts/is-600-latin-ext.woff2"
 ];
 
 self.addEventListener("install", e => {
@@ -49,9 +48,9 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // A kártyák mindig frissen jönnek, ha van net
-  if (url.pathname.endsWith("/data/cards.json")) {
-    e.respondWith(networkFirst(req, new URL("data/cards.json", self.registration.scope).href));
+  // A titkosított kártyacsomagok mindig frissen jönnek, ha van net
+  if (url.pathname.includes("/data/")) {
+    e.respondWith(networkFirst(req, url.origin + url.pathname));
     return;
   }
 
