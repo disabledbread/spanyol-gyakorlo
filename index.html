@@ -396,6 +396,7 @@ async function sync(manual) {
   try {
     let idx;
     try { idx = await getJSON("data/index.json"); } catch (e) { if (e.status === 404) idx = { packs: [] }; else throw e; }
+    if (!(idx.packs || []).length && DATA.cards.length) { syncState = "A titkosított kártyák még nincsenek fent, addig a mentett kártyákkal megy."; if (view === "home" || view === "settings") render(); return; }
     const merged = { name: "", lessons: [], cards: [] };
     for (const f of idx.packs || []) {
       let d; try { d = await decryptPack(await getJSON("data/" + f)); } catch (e) { if (e.status) throw e; const x = new Error("key"); x.key = true; throw x; }
