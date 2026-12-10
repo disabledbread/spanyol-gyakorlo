@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "lessons": [
+    { "n": 1, "date": "2026-12-07", "title": "Bemutatkozás, piac, taxi, cevichería" },
+    { "n": 2, "date": "2026-12-10", "title": "Számok, első nap egy limai színházban" }
+  ],
+  "cards": [
+    { "id": "l1-01", "lesson": 1, "es": "Hola, me llamo Ákos.", "hu": "Szia, Ákos vagyok." },
+    { "id": "l1-02", "lesson": 1, "es": "¿Cómo te llamas?", "hu": "Hogy hívnak?" },
+    { "id": "l1-03", "lesson": 1, "es": "Soy de Hungría.", "hu": "Magyarországról vagyok.", "note": "A h néma: ungría." },
+    { "id": "l1-04", "lesson": 1, "es": "Trabajo en un teatro.", "hu": "Egy színházban dolgozom.",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "Trabajo en teatro.", "code": "G-GEN", "note": "Kell a névelő: un teatro." },
+        { "date": "2026-12-07", "wrong": "Estoy trabajo en un teatro.", "code": "G-SER/ESTAR", "note": "A trabajo már maga azt jelenti, hogy „dolgozom”, az estoy felesleges." },
+        { "date": "2026-12-10", "wrong": "Soy, estoy… trabajo en un teatro.", "code": "G-SER/ESTAR", "note": "Magadtól javítottad. Így tovább." }
+      ] },
+    { "id": "l1-05", "lesson": 1, "es": "¿Qué haces en el teatro?", "hu": "Mit csinálsz a színházban?" },
+    { "id": "l1-06", "lesson": 1, "es": "Soy técnico de iluminación.", "hu": "Világosító vagyok.", "note": "TÉC-ni-co, i-lu-mi-na-CIÓN",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "Soy iluminador.", "code": "V-SZÓ", "note": "Az iluminador fénytervező. A világosító técnico de iluminación." },
+        { "date": "2026-12-07", "wrong": "Soy technico de illuminacion.", "code": "S-ÍR", "note": "Spanyolul nincs th, az ll pedig j-hang, nem hosszú l." }
+      ] },
+    { "id": "l1-07", "lesson": 1, "es": "Me gusta mi chamba.", "hu": "Szeretem a melómat.", "reg": "laza", "note": "Állásinterjún inkább: Me gusta mi trabajo." },
+    { "id": "l1-08", "lesson": 1, "es": "¿Qué consola usas?", "hu": "Milyen pultot használsz?" },
+    { "id": "l1-09", "lesson": 1, "es": "Uso grandMA dos.", "hu": "grandMA2-t használok.",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "Uso grandMA 2.", "code": "V-SZÓ", "note": "A számot is spanyolul mondd: dos." }
+      ] },
+    { "id": "l1-10", "lesson": 1, "es": "Sé usar la consola grandMA2.", "hu": "Értek a grandMA2 pulthoz.", "note": "Tudásra sé (saber), nem puedo.",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "Puedo usar la GrandMA2 consola.", "code": "G-GEN", "note": "A név a főnév után jön: la consola grandMA2. Tudásra sé, nem puedo." }
+      ] },
+    { "id": "l1-11", "lesson": 1, "es": "Tengo experiencia con grandMA dos y grandMA tres.", "hu": "Van tapasztalatom grandMA2-vel és grandMA3-mal." },
+    { "id": "l1-12", "lesson": 1, "es": "La función empieza a las ocho.", "hu": "Az előadás nyolckor kezdődik.", "note": "función = előadás, empieza = kezdődik",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "(nem tudtam)", "code": "V-SZÓ", "note": "función = előadás, empieza = kezdődik, a las ocho = nyolckor." },
+        { "date": "2026-12-10", "wrong": "El función a las ocho.", "code": "G-GEN", "note": "La función, mert nőnemű. És kell az ige: empieza." }
+      ] },
+    { "id": "l1-13", "lesson": 1, "es": "¿Cuánto cuesta?", "hu": "Mennyibe kerül?" },
+    { "id": "l1-14", "lesson": 1, "es": "¿Me hace una rebajita?", "hu": "Adna egy kis kedvezményt?", "note": "re-ba-HI-ta. Mankó: REBAJAS = leárazás a kirakatban.",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "Me hace una rebaita.", "code": "P-KIEJT", "note": "A j magyar h: re-ba-HI-ta." },
+        { "date": "2026-12-07", "wrong": "Puede tomar un…", "code": "V-SZÓ", "note": "Kiesett. Szó szerint: „Csinál nekem egy kis leárazást?”" },
+        { "date": "2026-12-10", "wrong": "(nem jutott eszembe)", "code": "V-SZÓ", "note": "Harmadszor esett ki. Ez az 1. számú ismétlendő." }
+      ] },
+    { "id": "l1-15", "lesson": 1, "es": "Gracias, señora.", "hu": "Köszönöm, asszonyom." },
+    { "id": "l1-16", "lesson": 1, "es": "De nada, joven.", "hu": "Szívesen, fiatalember." },
+    { "id": "l1-17", "lesson": 1, "es": "¿Y mi yapa?", "hu": "És a ráadásom? (piacon)", "note": "A yapa kis ingyen ráadás, főleg hagyományos piacon, törzsvevőnek." },
+    { "id": "l1-18", "lesson": 1, "es": "¿Cuánto me cobra hasta Miraflores?", "hu": "Mennyiért visz el Miraflores-ig?", "note": "Szolgáltatásnál me cobra. A „-ig” hasta.",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "Cuanto cuesta para Miraflores?", "code": "G-PREP", "note": "A cuesta egy tárgy ára, a taxinál me cobra. A „-ig” hasta." },
+        { "date": "2026-12-10", "wrong": "¿Cuánto me cobra para Miraflores?", "code": "G-PREP", "note": "A „-ig” hasta, nem para." }
+      ] },
+    { "id": "l1-19", "lesson": 1, "es": "¿Diez soles?", "hu": "Tíz sol?" },
+    { "id": "l1-20", "lesson": 1, "es": "Ya, doce y vamos.", "hu": "Oké, tizenkettő, és megyünk." },
+    { "id": "l1-21", "lesson": 1, "es": "Ya.", "hu": "Oké. / Rendben." },
+    { "id": "l1-22", "lesson": 1, "es": "Aquí nomás, gracias.", "hu": "Itt jó lesz, köszönöm.", "note": "nomás = csak, nyugodtan" },
+    { "id": "l1-23", "lesson": 1, "es": "Pasa nomás.", "hu": "Gyere be nyugodtan.", "reg": "laza" },
+    { "id": "l1-24", "lesson": 1, "es": "No pasa nada.", "hu": "Semmi gond." },
+    { "id": "l1-25", "lesson": 1, "es": "Un ceviche, por favor.", "hu": "Egy cevichét kérek." },
+    { "id": "l1-26", "lesson": 1, "es": "¿Y para tomar?", "hu": "És inni mit hozhatok?" },
+    { "id": "l1-27", "lesson": 1, "es": "Quiero una Inca Kola, por favor.", "hu": "Egy Inca Kolát kérek." },
+    { "id": "l1-28", "lesson": 1, "es": "La cuenta, por favor.", "hu": "A számlát kérem." },
+    { "id": "l1-29", "lesson": 1, "es": "Quiero pagar con tarjeta.", "hu": "Kártyával szeretnék fizetni." },
+    { "id": "l1-30", "lesson": 1, "es": "¿Con tarjeta o con Yape?", "hu": "Kártyával vagy Yape-pal?", "note": "A Yape perui mobilos fizetési app." },
+    { "id": "l1-31", "lesson": 1, "es": "Ahorita le traigo el POS.", "hu": "Máris hozom a kártyaterminált." },
+    { "id": "l1-32", "lesson": 1, "es": "bacán", "hu": "szuper", "reg": "laza" },
+    { "id": "l1-33", "lesson": 1, "es": "chau", "hu": "szia (elköszönéskor)" },
+    { "id": "l1-34", "lesson": 1, "es": "cinco", "hu": "öt (5)",
+      "errors": [
+        { "date": "2026-12-07", "wrong": "ocho", "code": "V-SZÓ", "note": "Az ocho 8, az 5 cinco." }
+      ] },
+    { "id": "l1-35", "lesson": 1, "es": "ocho", "hu": "nyolc (8)" },
+    { "id": "l1-36", "lesson": 1, "es": "diez", "hu": "tíz (10)" },
+    { "id": "l1-37", "lesson": 1, "es": "doce", "hu": "tizenkettő (12)" },
+    { "id": "l1-38", "lesson": 1, "es": "quince", "hu": "tizenöt (15)", "note": "qu = k: kinsze" },
+    { "id": "l1-39", "lesson": 1, "es": "Buenas.", "hu": "Jó napot! (rövid, mindenhol jó)" },
+    { "id": "l1-40", "lesson": 1, "es": "¿Qué tal?", "hu": "Hogy van? / Hogy vagy?" },
+    { "id": "l1-41", "lesson": 1, "es": "Disculpe.", "hu": "Elnézést! (megszólításkor)" },
+    { "id": "l1-42", "lesson": 1, "es": "Con permiso.", "hu": "Elnézést, hadd menjek át." },
+    { "id": "l1-43", "lesson": 1, "es": "¿Dónde está el baño?", "hu": "Hol a mosdó?", "note": "Helyre mindig está.",
+      "errors": [
+        { "date": "2026-12-10", "wrong": "¿Dónde es el baño?", "code": "G-SER/ESTAR", "note": "Ha valaminek a helyét kérdezed, mindig está." }
+      ] },
+    { "id": "l1-44", "lesson": 1, "es": "No entiendo. ¿Puede repetir, por favor?", "hu": "Nem értem. Megismételné, kérem?", "note": "Magázó (usted): idegennel, főnökkel.",
+      "errors": [
+        { "date": "2026-12-10", "wrong": "No entiendo. ¿Puedes repetir?", "code": "R-REG", "note": "A puedes tegező, haverral jó. Idegennel és főnökkel puede." }
+      ] },
+    { "id": "l1-45", "lesson": 1, "es": "Más despacio, por favor.", "hu": "Lassabban, kérem.",
+      "errors": [
+        { "date": "2026-12-10", "wrong": "Más…", "code": "V-SZÓ", "note": "Az ismétlésnél csak a „más” jött." }
+      ] },
+    { "id": "l1-46", "lesson": 1, "es": "¿Cómo se dice … en español?", "hu": "Hogy mondják … spanyolul?" },
+    { "id": "l1-47", "lesson": 1, "es": "¿Tiene sencillo?", "hu": "Van apró pénze?", "note": "A taxis nagy címletből gyakran nem tud visszaadni." },
+    { "id": "l1-48", "lesson": 1, "es": "¡Provecho!", "hu": "Jó étvágyat!", "note": "Akkor is mondják, ha elmész valaki mellett, aki eszik." },
+
+    { "id": "l2-01", "lesson": 2, "es": "Son veintiocho soles.", "hu": "Huszonnyolc sol." },
+    { "id": "l2-02", "lesson": 2, "es": "quince lucas", "hu": "tizenöt sol", "reg": "laza", "note": "Peruban a luca 1 sol. Máshol 1000!" },
+    { "id": "l2-03", "lesson": 2, "es": "cuarenta y siete", "hu": "negyvenhét (47)" },
+    { "id": "l2-04", "lesson": 2, "es": "trescientos", "hu": "háromszáz (300)" },
+    { "id": "l2-05", "lesson": 2, "es": "una luminaria / un equipo / un foco", "hu": "lámpa, fényvető (fixture)" },
+    { "id": "l2-06", "lesson": 2, "es": "una cabeza móvil", "hu": "egy mozgófej" },
+    { "id": "l2-07", "lesson": 2, "es": "las cabezas móviles", "hu": "a mozgófejek", "note": "cabeza = fej",
+      "errors": [
+        { "date": "2026-12-10", "wrong": "… móvil", "code": "V-SZÓ", "note": "cabeza = fej. Többes számban mindkét szó változik: cabezas móviles." }
+      ] },
+    { "id": "l2-08", "lesson": 2, "es": "¿Dónde están las cabezas móviles?", "hu": "Hol vannak a mozgófejek?" },
+    { "id": "l2-09", "lesson": 2, "es": "Están en la vara tres.", "hu": "A hármas rúdon vannak." },
+    { "id": "l2-10", "lesson": 2, "es": "la vara", "hu": "rúd (batten)" },
+    { "id": "l2-11", "lesson": 2, "es": "el puente de luces", "hu": "fényhíd" },
+    { "id": "l2-12", "lesson": 2, "es": "la parrilla", "hu": "rács (grid)" },
+    { "id": "l2-13", "lesson": 2, "es": "el truss / la estructura", "hu": "truss, rácsos tartó" },
+    { "id": "l2-14", "lesson": 2, "es": "Tengo experiencia con grandMA dos.", "hu": "Van tapasztalatom grandMA2-vel." },
+    { "id": "l2-15", "lesson": 2, "es": "Sí, dígame.", "hu": "Igen, mondja." },
+    { "id": "l2-16", "lesson": 2, "es": "¿Dónde está la consola?", "hu": "Hol van a pult?" },
+    { "id": "l2-17", "lesson": 2, "es": "Está en la cabina, arriba.", "hu": "A fülkében van, fent." },
+    { "id": "l2-18", "lesson": 2, "es": "Al fondo, a la derecha.", "hu": "Hátul, jobbra." },
+    { "id": "l2-19", "lesson": 2, "es": "a la izquierda", "hu": "balra",
+      "errors": [
+        { "date": "2026-12-10", "wrong": "(nem tudtam)", "code": "V-SZÓ", "note": "izquierda = bal, derecha = jobb." }
+      ] },
+    { "id": "l2-20", "lesson": 2, "es": "a la derecha", "hu": "jobbra" },
+    { "id": "l2-21", "lesson": 2, "es": "Hacemos foco mañana a las nueve.", "hu": "Holnap kilenckor fényigazítunk.", "note": "hacer foco = fényt igazítani",
+      "errors": [
+        { "date": "2026-12-10", "wrong": "(nem jött az ismétlésnél)", "code": "V-SZÓ", "note": "hacer foco = fényt igazítani, mañana = holnap, a las nueve = kilenckor." }
+      ] },
+    { "id": "l2-22", "lesson": 2, "es": "Ya, perfecto.", "hu": "Oké, tökéletes." },
+    { "id": "l2-23", "lesson": 2, "es": "¿Qué fue, causa?", "hu": "Mizu, haver?", "reg": "laza", "note": "causa = haver (limai)" },
+    { "id": "l2-24", "lesson": 2, "es": "Todo bien, ¿y tú?", "hu": "Minden oké, és veled?" },
+    { "id": "l2-25", "lesson": 2, "es": "¿Me alcanzas ese cable?", "hu": "Ideadnád azt a kábelt?", "note": "Limai, lágyabb forma." },
+    { "id": "l2-26", "lesson": 2, "es": "Pásame el cable.", "hu": "Add ide a kábelt." },
+    { "id": "l2-27", "lesson": 2, "es": "Sí, aquí está.", "hu": "Igen, itt van." },
+    { "id": "l2-28", "lesson": 2, "es": "Tranquilo.", "hu": "Nyugi." },
+    { "id": "l2-29", "lesson": 2, "es": "Oye.", "hu": "Figyi! / Hé!" }
+  ]
+}

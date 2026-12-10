@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A0B26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Español">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="preload" href="fonts/bsd-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<title>Español peruano – gyakorló</title>
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(fonts/bsd-800-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(fonts/bsd-800-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/is-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/is-400-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/is-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/is-600-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --noche:#1A0B26; --noche-2:#25123A; --noche-3:#33204D;
+  --crema:#FBF3E4; --muted:rgba(251,243,228,.64); --line:rgba(251,243,228,.16);
+  --rosa:#FF3D8B; --amarillo:#FFD23F; --verde:#2EE59D; --celeste:#3DD6F5; --naranja:#FF7A2F; --lila:#B79BD6;
+  --tinta:#1A0B26;
+  --display:"Big Shoulders Display","Arial Narrow",sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--noche);color:var(--crema);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.45 var(--body);min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 18px);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px;border-radius:12px}
+svg{display:block}
+
+/* Főoldal */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 0 22px}
+.greet{font:800 48px/.96 var(--display)}
+.date{color:var(--muted);margin-top:10px;font-size:15px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--noche-2);flex:none}
+.icon-btn svg{width:22px;height:22px}
+
+/* Szőttes: a mai haladás */
+.weave-wrap::before,.weave-wrap::after{content:"";display:block;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M0 7L7 0l7 7z' fill='%23B79BD6' fill-opacity='.45'/%3E%3C/svg%3E") repeat-x left top/14px 7px}
+.weave-wrap::after{transform:scaleY(-1)}
+.weave{display:flex;gap:3px;height:24px;margin:3px 0}
+.weave i{flex:1;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.weave i.ok{background:var(--c);box-shadow:none}
+.weave i.fail{background:repeating-linear-gradient(-45deg,var(--rosa) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--rosa)}
+.weave-wrap.in i{animation:weave .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 24ms)}
+@keyframes weave{from{transform:scaleY(0);opacity:0}}
+.weave-cap{font-size:14px;color:var(--muted);margin:8px 0 18px}
+
+/* Widgetek */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:158px;padding:18px;border-radius:24px;text-align:left;color:var(--tinta);transition:transform .15s ease}
+.w:active{transform:scale(.97)}
+.w--big{grid-column:span 2;min-height:232px;border-radius:32px;padding:22px}
+.w--wide{grid-column:span 2;min-height:128px;flex-direction:row;align-items:flex-end}
+.w--line{color:var(--crema);box-shadow:inset 0 0 0 1.5px var(--lila)}
+.rosa{background:var(--rosa)}.amarillo{background:var(--amarillo)}.verde{background:var(--verde)}.celeste{background:var(--celeste)}.naranja{background:var(--naranja)}
+.w-t{font:800 28px/1 var(--display)}
+.w-num{font:800 116px/.8 var(--display)}
+.w-n{display:block;font:800 56px/.85 var(--display)}
+.w-n small{font-size:24px;margin-left:4px}
+.w-l{display:block;font-size:14px;font-weight:600;line-height:1.25;margin-top:6px}
+.w-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:15px;line-height:1.3}
+.w-sub{opacity:.78}
+.w-ico{display:block;width:40px;height:40px}
+.pill{background:var(--tinta);color:var(--crema);border-radius:999px;padding:12px 20px;font-weight:600;font-size:16px;white-space:nowrap}
+.sync{display:block;margin:22px auto 0;font-size:13px;color:var(--muted);padding:8px 12px}
+
+/* Fejléc a belső nézetekben */
+.bar{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.bar-t{font:800 30px/1 var(--display);flex:1}
+.bar-r{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+
+/* Kártya */
+.card{position:relative;background:var(--noche-2);border-radius:30px;padding:24px 22px;min-height:44vh;display:flex;flex-direction:column;gap:14px;margin:14px 0 16px}
+.card-ask{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card-front{font-weight:600;font-size:30px;line-height:1.2}
+.card-hint{margin-top:auto;color:var(--muted);font-size:14px}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--noche-3);color:var(--amarillo)}
+.back{border-top:1.5px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px;animation:rise .25s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.back-es{font-weight:600;font-size:28px;line-height:1.2;color:var(--amarillo)}
+.back-hu{font-size:20px}
+.back-note{font-size:15px;color:var(--muted)}
+.errs{background:var(--noche-3);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.errs-h{font-size:13px;color:var(--rosa);font-weight:600}
+.err{font-size:15px}
+s{text-decoration-color:var(--rosa);text-decoration-thickness:2px;color:var(--muted)}
+em{color:var(--muted)}
+.err-note,.row-note{color:var(--muted);font-size:14px}
+.code{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--rosa);color:var(--tinta);vertical-align:2px;white-space:nowrap}
+.cnt{font-size:12px;font-weight:600;color:var(--rosa)}
+.say{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--noche-3);color:var(--celeste);flex:none}
+.say svg{width:22px;height:22px}
+.say-row{display:flex;align-items:center;gap:12px}
+
+/* Gombok */
+.actions{display:flex;gap:10px}
+.btn{display:block;width:100%;min-height:56px;border-radius:18px;font-weight:600;font-size:17px;padding:0 18px}
+.btn:active{transform:scale(.98)}
+.btn--light{background:var(--crema);color:var(--tinta)}
+.btn--ok{background:var(--verde);color:var(--tinta)}
+.btn--fail{color:var(--rosa);box-shadow:inset 0 0 0 2px var(--rosa)}
+.btn--naranja{background:var(--naranja);color:var(--tinta)}
+.btn--amarillo{background:var(--amarillo);color:var(--tinta)}
+.btn--celeste{background:var(--celeste);color:var(--tinta)}
+.btn--danger{color:var(--rosa);box-shadow:inset 0 0 0 1.5px var(--rosa)}
+.chip{padding:10px 16px;border-radius:999px;background:var(--noche-3);font-weight:600;font-size:15px}
+
+/* Időre írás */
+.timer{height:8px;border-radius:99px;background:var(--noche-3);overflow:hidden}
+.timer-bar{height:100%;background:var(--naranja);transform-origin:left;transition:transform .1s linear}
+.t-sec{position:absolute;top:18px;right:22px;font:800 44px/1 var(--display);color:var(--naranja);font-variant-numeric:tabular-nums}
+.card--write{min-height:0}
+.card--write .card-front{padding-right:56px}
+.input{width:100%;background:var(--noche-2);border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;font-size:19px;color:var(--crema)}
+.input:focus{border-color:var(--naranja);outline:none}
+.keys{display:flex;gap:5px;margin:10px 0 14px}
+.key{flex:1;min-width:0;height:44px;border-radius:12px;background:var(--noche-3);font-size:18px;font-weight:600}
+.verdict{font:800 38px/1 var(--display)}
+.v-exact{color:var(--verde)}.v-accent{color:var(--amarillo)}.v-wrong{color:var(--rosa)}
+.diff-lbl{font-size:13px;color:var(--muted);margin-bottom:2px}
+.diff{font-size:21px;line-height:1.45}
+.diff del{color:var(--rosa);text-decoration-thickness:2px}
+mark{background:none;color:inherit;border-radius:5px;padding:0 3px}
+mark.acc{background:rgba(255,210,63,.2);color:var(--amarillo)}
+mark.miss{background:rgba(46,229,157,.18);color:var(--verde)}
+
+/* Hallás */
+.ear{display:flex;align-items:center;gap:16px;margin:18px 0}
+.play{width:100px;height:100px;border-radius:50%;background:var(--celeste);color:var(--tinta);display:grid;place-items:center;flex:none}
+.play svg{width:44px;height:44px}
+
+/* Listák */
+.lead{color:var(--muted);margin:0 0 14px}
+.list{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.row{display:flex;gap:12px;align-items:flex-start;background:var(--noche-2);border-radius:20px;padding:14px 14px 14px 16px}
+.row>div{flex:1;min-width:0}
+.row-es{font-weight:600;font-size:17px}
+.row-hu{color:var(--muted);font-size:15px}
+.row-err{margin-top:8px;font-size:15px}
+.meter{display:flex;gap:3px;margin-top:9px}
+.meter i{width:14px;height:4px;border-radius:2px;background:var(--line)}
+.meter i.on{background:var(--verde)}
+.grp{font:800 26px/1 var(--display);margin:26px 0 4px}
+.grp-s{display:block;font:400 14px/1.3 var(--body);color:var(--muted);margin-top:5px}
+.search{margin-bottom:4px}
+
+/* Beállítások */
+.set{padding:18px 0;border-bottom:1.5px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.set h3{font:800 23px/1 var(--display)}
+.set-p{font-size:15px;color:var(--muted)}
+.seg{display:flex;background:var(--noche-2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px 6px;border-radius:10px;font-weight:600;font-size:15px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--crema);color:var(--tinta)}
+.toggle{display:flex;gap:10px;align-items:center;font-size:16px}
+.toggle input{width:22px;height:22px;accent-color:var(--verde);flex:none}
+.area{font-size:16px;resize:vertical;min-height:110px}
+.set-msg{font-size:15px;color:var(--verde);min-height:1.3em}
+
+/* Kör vége */
+.end{display:flex;flex-direction:column;gap:14px;padding-top:28px}
+.end-h{font:800 80px/.88 var(--display);color:var(--amarillo)}
+.end-sub{font-size:18px}
+.end h3{font:800 26px/1 var(--display);margin-top:12px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<noscript>Az apphoz JavaScript kell.</noscript>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+const LS_KEY = "sg.v1", LS_CARDS = "sg.cards";
+const INT = [1, 3, 7, 14, 30, 60];
+const OK_COLORS = ["var(--amarillo)", "var(--verde)", "var(--celeste)", "var(--naranja)", "var(--lila)"];
+const PUNCT = /[¿?¡!.,;:"“”„'«»()…]/g;
+
+const ICON = {
+  sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>'
+};
+
+/* ---------- Segédfüggvények ---------- */
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => ymd(new Date());
+function addDays(s, n) { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d + n)); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) | 0; return (h >>> 0).toString(36); }
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function fmtTime(iso) { const d = new Date(iso); const hm = pad(d.getHours()) + ":" + pad(d.getMinutes()); return ymd(d) === today() ? "ma " + hm : pad(d.getMonth() + 1) + ". " + pad(d.getDate()) + ". " + hm; }
+
+/* ---------- Tárolás ---------- */
+const DEFAULTS = { progress: {}, custom: [], days: {}, settings: { newPerDay: 15, timer: 25, dir: "auto", autoSpeak: true, voice: "" }, lastSync: null };
+const fresh = () => JSON.parse(JSON.stringify(DEFAULTS));
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(LS_KEY)); if (s) return { ...fresh(), ...s, settings: { ...DEFAULTS.settings, ...(s.settings || {}) } }; } catch (e) {}
+  return fresh();
+}
+let S = load();
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+let DATA = { lessons: [], cards: [] };
+try { const c = JSON.parse(localStorage.getItem(LS_CARDS)); if (c && Array.isArray(c.cards)) DATA = c; } catch (e) {}
+let MAP = new Map();
+const allCards = () => [...DATA.cards, ...S.custom];
+function reindex() { MAP = new Map(allCards().map(c => [c.id, c])); }
+
+/* ---------- Ismétlés (1, 3, 7, 14, 30, 60 nap) ---------- */
+const lastErr = c => (c.errors || []).reduce((m, e) => (e.date > m ? e.date : m), "");
+function prog(id) { return S.progress[id] || (S.progress[id] = { lvl: 0, due: null, seen: 0, ok: 0, fail: 0, errSeen: "" }); }
+function day() { const t = today(); return S.days[t] || (S.days[t] = { results: [], newCount: 0 }); }
+function syncProgress() {
+  const t = today();
+  for (const c of allCards()) {
+    const p = prog(c.id), le = lastErr(c);
+    if (le && le > p.errSeen) { if (p.seen > 0) { p.lvl = 0; p.due = t; } p.errSeen = le; }
+  }
+  save();
+}
+function dueQueue() {
+  const t = today(), cards = allCards();
+  const due = cards.filter(c => { const p = prog(c.id); return p.seen > 0 && p.due && p.due <= t; })
+    .sort((a, b) => (lastErr(b) ? 1 : 0) - (lastErr(a) ? 1 : 0) || prog(a.id).due.localeCompare(prog(b.id).due));
+  const budget = Math.max(0, S.settings.newPerDay - day().newCount);
+  const fresh = cards.filter(c => prog(c.id).seen === 0)
+    .sort((a, b) => (b.errors?.length || 0) - (a.errors?.length || 0) || (a.lesson || 99) - (b.lesson || 99))
+    .slice(0, budget);
+  return [...due.map(c => c.id), ...fresh.map(c => c.id)];
+}
+function grade(id, ok, mode) {
+  const t = today(), p = prog(id), d = day();
+  const scheduled = mode === "daily" || p.seen === 0 || (p.due && p.due <= t);
+  if (p.seen === 0) d.newCount++;
+  p.seen++; p.last = t;
+  if (ok) {
+    p.ok++;
+    if (scheduled) { p.due = addDays(t, INT[Math.min(p.lvl, INT.length - 1)]); p.lvl = Math.min(p.lvl + 1, INT.length); }
+  } else { p.fail++; p.lvl = 0; p.due = addDays(t, 1); }
+  d.results.push(ok ? 1 : 0);
+  save();
+}
+function streak() {
+  const has = k => S.days[k] && S.days[k].results.length > 0;
+  let t = today(); if (!has(t)) t = addDays(t, -1);
+  let n = 0; while (has(t)) { n++; t = addDays(t, -1); }
+  return n;
+}
+
+/* ---------- Felolvasás ---------- */
+let VOICES = [];
+const PREF = ["es-pe", "es-419", "es-mx", "es-us", "es-co", "es-ar", "es-cl", "es-es"];
+function loadVoices() { VOICES = ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter(v => /^es/i.test(v.lang)); }
+function pickVoice() {
+  if (S.settings.voice) { const v = VOICES.find(v => v.voiceURI === S.settings.voice); if (v) return v; }
+  for (const l of PREF) { const v = VOICES.find(v => v.lang.replace("_", "-").toLowerCase() === l); if (v) return v; }
+  return VOICES[0] || null;
+}
+function speak(text, rate = 0.9) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(String(text).replace(/\s\/\s/g, ", ").replace(/…/g, " "));
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "es-PE";
+  u.rate = rate;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.addEventListener?.("voiceschanged", () => { loadVoices(); if (view === "settings") render(); });
+}
+
+/* ---------- Szinkron a GitHubról ---------- */
+let syncState = "";
+async function sync(manual) {
+  if (manual) { syncState = "Frissítés…"; if (view === "home" || view === "settings") render(); }
+  try {
+    const r = await fetch("data/cards.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    if (!j || !Array.isArray(j.cards)) throw new Error("format");
+    DATA = j; localStorage.setItem(LS_CARDS, JSON.stringify(j));
+    S.lastSync = new Date().toISOString();
+    reindex(); syncProgress(); syncState = "";
+  } catch (e) {
+    syncState = DATA.cards.length ? "Nincs net, a mentett kártyákkal megy." : "Nem sikerült betölteni a kártyákat. Ellenőrizd a netet, és koppints ide.";
+  }
+  if (view === "home" || view === "settings") render();
+}
+
+/* ---------- Állapot és nézetek ---------- */
+let view = "home", sess = null, weaveShown = false, resetArmed = false, timerId = null;
+
+function weave(results, remaining, animate) {
+  let segs = [...results.map(r => (r ? "ok" : "fail")), ...Array(Math.max(0, remaining)).fill("todo")];
+  if (segs.length > 40) { const k = segs.length / 40; segs = Array.from({ length: 40 }, (_, i) => segs[Math.floor(i * k)]); }
+  if (!segs.length) segs = Array(12).fill("todo");
+  let o = 0;
+  return `<div class="weave-wrap${animate && !weaveShown ? " in" : ""}" aria-hidden="true"><div class="weave">${segs.map((s, i) =>
+    `<i class="${s}" style="--i:${i};${s === "ok" ? "--c:" + OK_COLORS[o++ % OK_COLORS.length] : ""}"></i>`).join("")}</div></div>`;
+}
+const sayBtn = (text, label = "Felolvasás") => `<button class="say" data-act="speak" data-text="${esc(text)}" aria-label="${label}">${ICON.speaker}</button>`;
+const bar = (title, right = "", icon = "back") => `<div class="bar"><button class="icon-btn" data-act="home" aria-label="${icon === "close" ? "Bezárás" : "Vissza"}">${ICON[icon]}</button><h2 class="bar-t">${esc(title)}</h2><span class="bar-r">${right}</span></div>`;
+
+function homeView() {
+  const q = dueQueue(), d = day(), done = d.results.length;
+  const errCards = allCards().filter(c => c.errors?.length);
+  const errInQ = q.filter(id => MAP.get(id)?.errors?.length).length;
+  const st = streak(), total = allCards().length;
+  const mastered = allCards().filter(c => prog(c.id).lvl >= 3).length;
+  const h = new Date().getHours();
+  const greet = h < 5 || h >= 19 ? "¡Buenas noches" : h < 12 ? "¡Buenos días" : "¡Buenas tardes";
+  const date = new Intl.DateTimeFormat("es-PE", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  return `
+  <header class="top">
+    <div><h1 class="greet">${greet},<br>Ákos!</h1><p class="date">${esc(date)}</p></div>
+    <button class="icon-btn" data-act="go" data-v="settings" aria-label="Beállítások">${ICON.sliders}</button>
+  </header>
+  ${weave(d.results, q.length, true)}
+  <p class="weave-cap">${done ? done + " kártya kész ma" : "Ma még nem gyakoroltál"}${q.length ? ", " + q.length + " hátra" : ""}</p>
+  <section class="grid">
+    <button class="w w--big rosa" data-act="start" data-m="daily">
+      <span class="w-num">${q.length}</span>
+      <span class="w-foot">
+        <span><b>${q.length ? "kártya vár ma" : "Mára kész"}</b><br><span class="w-sub">${q.length ? (errInQ ? "ebből " + errInQ + " hibás" : "ismétlés és új kártyák") : "Mañana más."}</span></span>
+        <span class="pill">${q.length ? "Kezdés" : "Plusz kör"}</span>
+      </span>
+    </button>
+    <button class="w amarillo" data-act="go" data-v="errors">
+      <span class="w-t">Hibáim</span>
+      <span><span class="w-n">${errCards.length}</span><span class="w-l">hibás kártya</span></span>
+    </button>
+    <div class="w verde">
+      <span class="w-t">Sorozat</span>
+      <span><span class="w-n">${st}</span><span class="w-l">nap egymás után</span></span>
+    </div>
+    <button class="w w--wide naranja" data-act="start" data-m="write">
+      <span style="flex:1"><span class="w-t">Időre írás</span><span class="w-l">10 mondat magyarról spanyolra</span></span>
+      <span class="w-n">${S.settings.timer}<small>mp</small></span>
+    </button>
+    <button class="w celeste" data-act="start" data-m="listen">
+      <span class="w-t">Hallás</span>
+      <span><span class="w-ico">${ICON.speaker}</span><span class="w-l">Halld, értsd, mondd utána</span></span>
+    </button>
+    <button class="w w--line" data-act="go" data-v="all">
+      <span class="w-t">Kártyák</span>
+      <span><span class="w-n">${total}</span><span class="w-l">ebből ${mastered} már megy</span></span>
+    </button>
+  </section>
+  <button class="sync" data-act="sync">${esc(syncState || (S.lastSync ? "Kártyák frissítve: " + fmtTime(S.lastSync) : "Kártyák frissítése"))}</button>`;
+}
+
+function errBox(c) {
+  if (!c.errors?.length) return "";
+  const es = [...c.errors].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
+  return `<div class="errs"><p class="errs-h">Korábbi hibáid</p>${es.map(e =>
+    `<p class="err">${e.wrong.startsWith("(") ? `<em>${esc(e.wrong)}</em>` : `<s>${esc(e.wrong)}</s>`} <span class="code">${esc(e.code)}</span><br><span class="err-note">${esc(e.note)}</span></p>`).join("")}</div>`;
+}
+
+function flashView() {
+  const id = sess.queue[sess.i], c = MAP.get(id);
+  const p = prog(id);
+  sess.dir = S.settings.dir === "auto" ? (c.errors?.length || p.lvl > 0 ? "hu" : "es") : S.settings.dir === "es-hu" ? "es" : "hu";
+  const es = sess.dir === "es";
+  return `${bar(sess.title, (sess.i + 1) + " / " + sess.queue.length, "close")}
+  ${weave(sess.results, sess.queue.length - sess.i, false)}
+  <article class="card"${sess.flipped ? "" : ' data-act="flip"'}>
+    <p class="card-ask">${es ? "Mit jelent?" : "Mondd ki spanyolul"}${c.reg ? ` <span class="tag">${esc(c.reg)}</span>` : ""}</p>
+    ${es ? `<div class="say-row"><p class="card-front" style="flex:1">${esc(c.es)}</p>${sayBtn(c.es)}</div>` : `<p class="card-front">${esc(c.hu)}</p>`}
+    ${sess.flipped ? `<div class="back">
+        ${es ? `<p class="back-hu">${esc(c.hu)}</p>` : `<div class="say-row"><p class="back-es" style="flex:1">${esc(c.es)}</p>${sayBtn(c.es)}</div>`}
+        ${c.note ? `<p class="back-note">${esc(c.note)}</p>` : ""}
+        ${errBox(c)}
+      </div>` : `<p class="card-hint">Koppints a kártyára, ha megvan a válasz.</p>`}
+  </article>
+  <div class="actions">${sess.flipped
+    ? `<button class="btn btn--fail" data-act="grade" data-ok="0">Nem ment</button><button class="btn btn--ok" data-act="grade" data-ok="1">Ment</button>`
+    : `<button class="btn btn--light" data-act="flip">Megfordítom</button>`}</div>`;
+}
+
+/* Időre írás: összevetés szavanként */
+function toks(s) {
+  return String(s).trim().split(/\s+/).filter(Boolean).map(w => {
+    const ex = w.toLowerCase().replace(PUNCT, "");
+    return { w, ex, lo: norm(ex) };
+  }).filter(t => t.lo);
+}
+function lcs(a, b) {
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i].lo === b[j].lo ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const pairs = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i].lo === b[j].lo) { pairs.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return { pairs, len: L[0][0] };
+}
+function judge(user, es) {
+  const alts = [...new Set([es, ...es.split(" / ")].map(s => s.trim()))];
+  const u = toks(user);
+  let best = null;
+  for (const a of alts) {
+    const t = toks(a);
+    const exact = u.map(x => x.ex).join(" ") === t.map(x => x.ex).join(" ");
+    const loose = u.map(x => x.lo).join(" ") === t.map(x => x.lo).join(" ");
+    const sim = lcs(u, t).len / Math.max(1, t.length);
+    const score = exact ? 3 : loose ? 2 : sim;
+    if (!best || score > best.score) best = { v: exact ? "exact" : loose ? "accent" : "wrong", score, target: a };
+  }
+  if (!u.length) best.v = "wrong";
+  return best;
+}
+function diffHtml(user, target) {
+  const u = toks(user), t = toks(target), { pairs } = lcs(u, t);
+  const um = new Map(pairs), tm = new Map(pairs.map(([i, j]) => [j, i]));
+  const you = u.map((x, i) => um.has(i) ? (x.ex === t[um.get(i)].ex ? esc(x.w) : `<mark class="acc">${esc(x.w)}</mark>`) : `<del>${esc(x.w)}</del>`).join(" ");
+  const right = t.map((x, j) => tm.has(j) ? (x.ex === u[tm.get(j)].ex ? esc(x.w) : `<mark class="acc">${esc(x.w)}</mark>`) : `<mark class="miss">${esc(x.w)}</mark>`).join(" ");
+  return { you, right };
+}
+function writeView() {
+  const c = MAP.get(sess.queue[sess.i]);
+  const head = bar(sess.title, (sess.i + 1) + " / " + sess.queue.length, "close");
+  if (sess.phase === "ask") {
+    return `${head}
+    <div class="timer"><div class="timer-bar" id="tbar"></div></div>
+    <article class="card card--write">
+      <p class="card-ask">Írd le spanyolul</p>
+      <p class="card-front">${esc(c.hu)}</p>
+      <span class="t-sec" id="tsec" aria-hidden="true">${S.settings.timer}</span>
+    </article>
+    <form data-form="write" autocomplete="off">
+      <input id="win" class="input" lang="es" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="Ide írd a spanyol mondatot" enterkeyhint="done" aria-label="Spanyol fordítás">
+      <div class="keys">${["á", "é", "í", "ó", "ú", "ñ", "¿", "¡"].map(k => `<button type="button" class="key" data-key="${k}" aria-label="${k} beszúrása">${k}</button>`).join("")}</div>
+      <button class="btn btn--naranja" type="submit">Ellenőrzöm</button>
+    </form>`;
+  }
+  const { user, j, timeout } = sess.last;
+  const d = diffHtml(user, j.target);
+  if (lcs(toks(user), toks(j.target)).len === 0) d.right = esc(j.target);
+  const txt = j.v === "exact" ? "¡Perfecto!" : j.v === "accent" ? "Majdnem: figyelj az ékezetre" : !user ? (timeout ? "Lejárt az idő" : "Üresen maradt") : "Nem egészen";
+  const last = sess.i + 1 >= sess.queue.length;
+  return `${head}
+  <article class="card card--write">
+    <p class="card-ask">${esc(c.hu)}</p>
+    <p class="verdict v-${j.v}">${txt}</p>
+    ${user && j.v !== "exact" ? `<div><p class="diff-lbl">Amit írtál</p><p class="diff">${d.you}</p></div>` : ""}
+    <div><p class="diff-lbl">Helyesen</p><div class="say-row"><p class="diff" style="flex:1">${j.v === "exact" ? esc(j.target) : d.right}</p>${sayBtn(j.target)}</div></div>
+    ${c.note ? `<p class="back-note">${esc(c.note)}</p>` : ""}
+    ${j.v === "wrong" ? errBox(c) : ""}
+  </article>
+  <button class="btn btn--light" data-act="next">${last ? "Eredmény" : "Következő"}</button>`;
+}
+
+function listenView() {
+  const c = MAP.get(sess.queue[sess.i]);
+  return `${bar(sess.title, (sess.i + 1) + " / " + sess.queue.length, "close")}
+  ${weave(sess.results, sess.queue.length - sess.i, false)}
+  <article class="card">
+    <p class="card-ask">${sess.revealed ? "Ezt hallottad" : "Mit hallasz? Mondd utána hangosan."}</p>
+    <div class="ear">
+      <button class="play" data-act="speak" data-text="${esc(c.es)}" aria-label="Lejátszás újra">${ICON.speaker}</button>
+      <button class="chip" data-act="speak" data-text="${esc(c.es)}" data-rate="0.6">Lassan</button>
+    </div>
+    ${sess.revealed ? `<div class="back"><p class="back-es">${esc(c.es)}</p><p class="back-hu">${esc(c.hu)}</p>${c.note ? `<p class="back-note">${esc(c.note)}</p>` : ""}</div>` : ""}
+  </article>
+  <div class="actions">${sess.revealed
+    ? `<button class="btn btn--fail" data-act="lgrade" data-ok="0">Nem értettem</button><button class="btn btn--ok" data-act="lgrade" data-ok="1">Értettem</button>`
+    : `<button class="btn btn--celeste" data-act="reveal">Mutasd</button>`}</div>`;
+}
+
+function endView() {
+  const n = sess.ok + sess.fail, r = n ? sess.ok / n : 0;
+  const h = r >= 0.8 ? "¡Bacán!" : r >= 0.5 ? "¡Ya está!" : "¡Vamos, pe!";
+  const sub = r >= 0.8 ? "Szuper kör." : r >= 0.5 ? "Megvan, holnap újra előjönnek." : "Gyerünk, holnap jobban megy.";
+  return `<div class="end">
+    <h2 class="end-h">${h}</h2>
+    <p class="end-sub">${sub} ${sess.ok} ment, ${sess.fail} nem ment.</p>
+    ${weave(sess.results, 0, false)}
+    ${sess.missed.length ? `<h3>Ezeket gyakorold még</h3><ul class="list">${sess.missed.map(id => rowHtml(MAP.get(id))).join("")}</ul>` : ""}
+    <button class="btn btn--light" data-act="home">Vissza a főoldalra</button>
+  </div>`;
+}
+
+function rowHtml(c) {
+  if (!c) return "";
+  const p = prog(c.id);
+  return `<li class="row"><div><p class="row-es">${esc(c.es)}</p><p class="row-hu">${esc(c.hu)}</p>
+    <span class="meter" role="img" aria-label="Szint: ${p.lvl} a 6-ból">${[1, 2, 3, 4, 5, 6].map(n => `<i class="${p.lvl >= n ? "on" : ""}"></i>`).join("")}</span></div>${sayBtn(c.es)}</li>`;
+}
+function errRow(c) {
+  const es = [...c.errors].sort((a, b) => b.date.localeCompare(a.date)), e = es[0];
+  const w = e.wrong.startsWith("(") ? `<em>${esc(e.wrong)}</em>` : `<s>${esc(e.wrong)}</s>`;
+  return `<li class="row"><div><p class="row-es">${esc(c.es)}</p><p class="row-hu">${esc(c.hu)}</p>
+    <p class="row-err">${w} <span class="code">${esc(e.code)}</span>${es.length > 1 ? ` <span class="cnt">${es.length}×</span>` : ""}</p>
+    <p class="row-note">${esc(e.note)}</p></div>${sayBtn(c.es)}</li>`;
+}
+function errorsView() {
+  const cs = allCards().filter(c => c.errors?.length).sort((a, b) => lastErr(b).localeCompare(lastErr(a)) || b.errors.length - a.errors.length);
+  return `${bar("Hibáim")}
+  ${cs.length ? `<p class="lead">${cs.length} kártyán hibáztál az órákon. Elöl a legfrissebb hiba.</p>
+  <button class="btn btn--amarillo" data-act="start" data-m="errors">Gyakorlom a hibáimat</button>
+  <ul class="list">${cs.map(errRow).join("")}</ul>` : `<p class="lead">Még nincs rögzített hibád. Az órák után ide kerülnek.</p>`}`;
+}
+function listGroups(q = "") {
+  const k = norm(q.trim());
+  const match = c => !k || norm(c.es).includes(k) || norm(c.hu).includes(k);
+  const groups = [...(DATA.lessons || [])].sort((a, b) => b.n - a.n).map(l => ({ t: l.n + ". óra", s: l.title, cards: DATA.cards.filter(c => c.lesson === l.n) }));
+  const other = DATA.cards.filter(c => !(DATA.lessons || []).some(l => l.n === c.lesson));
+  if (other.length) groups.push({ t: "Egyéb", s: "", cards: other });
+  if (S.custom.length) groups.push({ t: "Saját kártyák", s: "Kézzel hozzáadva", cards: S.custom });
+  const html = groups.map(g => { const cs = g.cards.filter(match); return cs.length ? `<h3 class="grp">${esc(g.t)}${g.s ? `<span class="grp-s">${esc(g.s)}</span>` : ""}</h3><ul class="list">${cs.map(rowHtml).join("")}</ul>` : ""; }).join("");
+  return html || `<p class="lead">Nincs találat. Próbáld egy rövidebb szóval.</p>`;
+}
+function allView() {
+  return `${bar("Összes kártya", String(allCards().length))}
+  <input class="input search" data-input="search" type="search" placeholder="Keresés spanyolul vagy magyarul" aria-label="Keresés">
+  <div id="list">${listGroups()}</div>`;
+}
+function seg(key, opts) {
+  return `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-act="set" data-k="${key}" data-v="${v}" aria-pressed="${String(S.settings[key]) === String(v)}">${l}</button>`).join("")}</div>`;
+}
+function settingsView() {
+  const auto = pickVoice();
+  return `${bar("Beállítások")}
+  <section class="set"><h3>Kártyák</h3>
+    <p class="set-p">${allCards().length} kártya. ${S.lastSync ? "Utoljára frissítve: " + fmtTime(S.lastSync) + "." : ""} Az órák után az új kártyák maguktól megjelennek, ha van net.</p>
+    <button class="btn btn--light" data-act="sync">${syncState === "Frissítés…" ? "Frissítés…" : "Frissítés most"}</button></section>
+  <section class="set"><h3>Napi új kártyák</h3>${seg("newPerDay", [[5, "5"], [10, "10"], [15, "15"], [20, "20"]])}</section>
+  <section class="set"><h3>Idő mondatonként</h3>${seg("timer", [[15, "15 mp"], [25, "25 mp"], [40, "40 mp"]])}<p class="set-p">Az időre írásnál ennyi időd van egy mondatra.</p></section>
+  <section class="set"><h3>Kártya iránya</h3>${seg("dir", [["auto", "Automatikus"], ["es-hu", "es → hu"], ["hu-es", "hu → es"]])}
+    <p class="set-p">Automatikus: az új kártyát először spanyolul látod, utána magyarról kell spanyolra fordítanod. Amiben már hibáztál, azt mindig spanyolul kell kimondanod.</p></section>
+  <section class="set"><h3>Felolvasás</h3>
+    <label class="toggle"><input type="checkbox" data-set="autoSpeak"${S.settings.autoSpeak ? " checked" : ""}> Megfordításkor olvassa fel a spanyol mondatot</label>
+    <select class="input" data-set="voice" aria-label="Hang">
+      <option value="">${auto ? "Automatikus (" + esc(auto.name) + ")" : "Automatikus"}</option>
+      ${VOICES.map(v => `<option value="${esc(v.voiceURI)}"${S.settings.voice === v.voiceURI ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}
+    </select>
+    ${VOICES.length ? "" : `<p class="set-p">Nem találok spanyol hangot. iPhone-on: Beállítások, Kisegítő lehetőségek, Felolvasott tartalom, Hangok, Spanyol.</p>`}
+    <button class="chip" data-act="speak" data-text="¿Me hace una rebajita?" style="align-self:flex-start">Hang kipróbálása</button></section>
+  <section class="set"><h3>Kártyák kézzel</h3>
+    <p class="set-p">Ha valami nem frissül magától: illeszd be a chatből kapott kártyablokkot. A Quizlet-formátum is jó (spanyol;magyar soronként). Ide kell beilleszteni a mentést is, ha vissza akarod tölteni.</p>
+    <textarea class="input area" id="imp" placeholder="¿Me hace una rebajita?;Adna egy kis kedvezményt?"></textarea>
+    <button class="btn btn--light" data-act="import">Hozzáadom</button>
+    <p class="set-msg" id="impmsg" role="status"></p></section>
+  <section class="set"><h3>Mentés</h3>
+    <p class="set-p">A haladásod csak ezen a telefonon van. Időnként másold ki a mentést, és tedd el egy jegyzetbe.</p>
+    <button class="btn btn--light" data-act="backup">Mentés másolása</button></section>
+  <section class="set"><h3>Nullázás</h3>
+    <button class="btn btn--danger" data-act="reset">${resetArmed ? "Biztosan törlöd? Koppints újra" : "Haladás törlése"}</button></section>`;
+}
+
+function render() {
+  const V = { home: homeView, flash: flashView, write: writeView, listen: listenView, end: endView, errors: errorsView, all: allView, settings: settingsView };
+  if (["flash", "write", "listen", "end"].includes(view) && !sess) view = "home";
+  app.innerHTML = (V[view] || homeView)();
+  if (view === "home") weaveShown = true;
+  if (view === "write" && sess.phase === "ask") armWrite();
+}
+
+/* ---------- Körök ---------- */
+function writeQueue() {
+  const t = today(), cs = allCards().filter(c => !c.es.includes("…"));
+  const errs = cs.filter(c => c.errors?.length).sort((a, b) => lastErr(b).localeCompare(lastErr(a)));
+  const due = cs.filter(c => { const p = prog(c.id); return p.seen > 0 && p.due && p.due <= t; });
+  const out = [];
+  for (const c of [...shuffle(errs.slice(0, 8)).slice(0, 5), ...shuffle(due), ...shuffle(cs.slice())]) { if (!out.includes(c.id)) out.push(c.id); if (out.length >= 10) break; }
+  return shuffle(out);
+}
+function listenQueue() {
+  const cs = allCards().filter(c => !c.es.includes("…"));
+  const maxL = Math.max(0, ...cs.map(c => c.lesson || 0));
+  const recent = shuffle(cs.filter(c => c.lesson === maxL)), rest = shuffle(cs.filter(c => c.lesson !== maxL));
+  return shuffle([...recent.slice(0, 6), ...rest].slice(0, 10)).map(c => c.id);
+}
+function startSession(m) {
+  let ids;
+  if (m === "daily") { ids = dueQueue(); if (!ids.length) { ids = shuffle(allCards().map(c => c.id)).slice(0, 10); m = "free"; } }
+  else if (m === "errors") ids = allCards().filter(c => c.errors?.length).sort((a, b) => lastErr(b).localeCompare(lastErr(a))).map(c => c.id);
+  else if (m === "write") ids = writeQueue();
+  else if (m === "listen") ids = listenQueue();
+  else ids = shuffle(allCards().map(c => c.id)).slice(0, 10);
+  if (!ids.length) { syncState = "Még nincsenek kártyák. Koppints ide a frissítéshez."; render(); return; }
+  const titles = { daily: "Mai adag", errors: "Hibáim", free: "Plusz kör", write: "Időre írás", listen: "Hallás" };
+  sess = { mode: m, title: titles[m], queue: ids, i: 0, flipped: false, requeued: new Set(), ok: 0, fail: 0, missed: [], results: [], phase: "ask", revealed: false, last: null };
+  view = m === "write" ? "write" : m === "listen" ? "listen" : "flash";
+  render(); window.scrollTo(0, 0);
+  if (m === "listen") speak(MAP.get(ids[0]).es);
+}
+function record(id, ok) { sess.results.push(ok ? 1 : 0); if (ok) sess.ok++; else { sess.fail++; if (!sess.missed.includes(id)) sess.missed.push(id); } }
+function next() {
+  sess.i++; sess.flipped = false; sess.revealed = false; sess.phase = "ask"; sess.last = null;
+  if (sess.i >= sess.queue.length) { view = "end"; render(); window.scrollTo(0, 0); return; }
+  render(); window.scrollTo(0, 0);
+  if (view === "listen") speak(MAP.get(sess.queue[sess.i]).es);
+}
+function onGrade(ok) {
+  const id = sess.queue[sess.i];
+  grade(id, ok, sess.mode === "daily" ? "daily" : "free");
+  record(id, ok);
+  if (!ok && !sess.requeued.has(id)) { sess.requeued.add(id); sess.queue.push(id); }
+  next();
+}
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function armWrite() {
+  stopTimer();
+  const inp = $("#win"); if (inp) inp.focus();
+  const total = S.settings.timer * 1000; sess.deadline = Date.now() + total;
+  timerId = setInterval(() => {
+    const left = sess.deadline - Date.now(), b = $("#tbar"), s = $("#tsec");
+    if (b) b.style.transform = `scaleX(${Math.max(0, left / total)})`;
+    if (s) s.textContent = Math.max(0, Math.ceil(left / 1000));
+    if (left <= 0) { stopTimer(); checkWrite(true); }
+  }, 100);
+}
+function checkWrite(timeout) {
+  if (!sess || view !== "write" || sess.phase !== "ask") return;
+  stopTimer();
+  const c = MAP.get(sess.queue[sess.i]), user = ($("#win")?.value || "").trim();
+  const j = judge(user, c.es), ok = !!user && (j.v === "exact" || j.v === "accent");
+  grade(c.id, ok, "free"); record(c.id, ok);
+  sess.phase = "result"; sess.last = { user, j, timeout };
+  render();
+}
+
+/* ---------- Importálás és mentés ---------- */
+function addCustom(arr) {
+  const have = new Set(allCards().map(c => c.es.trim().toLowerCase())); let n = 0;
+  for (const c of arr) {
+    if (!c || !c.es || !c.hu) continue;
+    const key = String(c.es).trim().toLowerCase(); if (have.has(key)) continue;
+    have.add(key);
+    S.custom.push({ id: c.id && !MAP.has(c.id) ? String(c.id) : "u-" + hash(c.es), es: String(c.es).trim(), hu: String(c.hu).trim(), note: c.note, reg: c.reg, errors: Array.isArray(c.errors) ? c.errors : undefined, lesson: c.lesson });
+    n++;
+  }
+  save(); reindex(); syncProgress();
+  return n ? n + " új kártya hozzáadva." : "Ezek a kártyák már mind megvannak.";
+}
+function doImport(txt) {
+  txt = txt.trim(); if (!txt) return "Üres a mező.";
+  if (txt[0] === "{" || txt[0] === "[") {
+    let j; try { j = JSON.parse(txt); } catch (e) { return "Ez nem érvényes blokk. Másold ki újra a teljes szöveget."; }
+    if (j && j.backup && j.data) { S = { ...fresh(), ...j.data, settings: { ...DEFAULTS.settings, ...(j.data.settings || {}) } }; save(); reindex(); syncProgress(); return "Mentés visszatöltve."; }
+    const arr = Array.isArray(j) ? j : j.cards;
+    return Array.isArray(arr) ? addCustom(arr) : "Nem találok kártyákat a blokkban.";
+  }
+  const arr = txt.split(/\r?\n/).map(l => l.split(/;|\t/)).filter(p => p.length >= 2 && p[0].trim() && p[1].trim()).map(p => ({ es: p[0].trim(), hu: p.slice(1).join(";").trim() }));
+  return arr.length ? addCustom(arr) : "Nem találok „spanyol;magyar” sorokat.";
+}
+function backup() {
+  const data = JSON.stringify({ backup: 1, date: new Date().toISOString(), data: S });
+  const msg = t => { const m = $("#impmsg"); if (m) m.textContent = t; };
+  const fallback = () => { const a = $("#imp"); if (a) { a.value = data; a.select(); } msg("A mentés a fenti mezőben van: jelöld ki és másold."); };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(data).then(() => msg("A mentés a vágólapon. Tedd el egy jegyzetbe."), fallback);
+  else fallback();
+}
+
+/* ---------- Események ---------- */
+const A = {
+  go: d => { view = d.v; render(); window.scrollTo(0, 0); },
+  home: () => { stopTimer(); if ("speechSynthesis" in window) speechSynthesis.cancel(); sess = null; view = "home"; render(); window.scrollTo(0, 0); },
+  start: d => startSession(d.m),
+  flip: () => {
+    if (!sess || sess.flipped) return;
+    sess.flipped = true; render();
+    if (S.settings.autoSpeak && sess.dir === "hu") speak(MAP.get(sess.queue[sess.i]).es);
+  },
+  grade: d => onGrade(d.ok === "1"),
+  speak: d => speak(d.text, d.rate ? Number(d.rate) : 0.9),
+  reveal: () => { sess.revealed = true; render(); },
+  lgrade: d => { const id = sess.queue[sess.i], ok = d.ok === "1"; grade(id, ok, "free"); record(id, ok); next(); },
+  next: () => next(),
+  sync: () => sync(true),
+  set: d => { S.settings[d.k] = isNaN(Number(d.v)) ? d.v : Number(d.v); save(); render(); },
+  import: () => { const r = doImport($("#imp").value); render(); $("#impmsg").textContent = r; },
+  backup: () => backup(),
+  reset: () => {
+    if (!resetArmed) { resetArmed = true; render(); setTimeout(() => { resetArmed = false; if (view === "settings") render(); }, 4000); return; }
+    const keep = S.settings; S = fresh(); S.settings = keep; resetArmed = false; save(); syncProgress(); view = "home"; weaveShown = false; render();
+  }
+};
+app.addEventListener("click", e => {
+  const k = e.target.closest("[data-key]");
+  if (k) { const inp = $("#win"); if (!inp) return; const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s; inp.value = inp.value.slice(0, s) + k.dataset.key + inp.value.slice(en); inp.setSelectionRange(s + 1, s + 1); inp.focus(); return; }
+  const el = e.target.closest("[data-act]");
+  if (el && A[el.dataset.act]) A[el.dataset.act](el.dataset, el);
+});
+app.addEventListener("pointerdown", e => { if (e.target.closest("[data-key]")) e.preventDefault(); });
+app.addEventListener("submit", e => { if (e.target.dataset.form === "write") { e.preventDefault(); checkWrite(false); } });
+app.addEventListener("input", e => { if (e.target.dataset.input === "search") $("#list").innerHTML = listGroups(e.target.value); });
+app.addEventListener("change", e => { const t = e.target, k = t.dataset.set; if (!k) return; S.settings[k] = t.type === "checkbox" ? t.checked : t.value; save(); });
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea, select")) return;
+  if (e.key === "Escape" && view !== "home") { A.home(); return; }
+  if (view !== "flash" || !sess) return;
+  if (!sess.flipped && (e.key === " " || e.key === "Enter")) { e.preventDefault(); A.flip(); }
+  else if (sess.flipped && e.key === "1") onGrade(false);
+  else if (sess.flipped && e.key === "2") onGrade(true);
+});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && view === "home") { render(); sync(false); } });
+
+/* ---------- Indítás ---------- */
+reindex(); syncProgress(); render(); sync(false);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
