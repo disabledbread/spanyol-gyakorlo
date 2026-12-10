@@ -203,7 +203,7 @@ function addDays(s, n) { const [y, m, d] = s.split("-").map(Number); return ymd(
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) | 0; return (h >>> 0).toString(36); }
-const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function fmtTime(iso) { const d = new Date(iso); const hm = pad(d.getHours()) + ":" + pad(d.getMinutes()); return ymd(d) === today() ? "ma " + hm : pad(d.getMonth() + 1) + ". " + pad(d.getDate()) + ". " + hm; }
 
 /* ---------- Tárolás ---------- */
